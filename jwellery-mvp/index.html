@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Jewel Studio AI — Instant Product Shoot</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0e0d0b;
+    --panel: #17140f;
+    --gold: #cda15a;
+    --gold-bright: #e8c384;
+    --cream: #f4ecd9;
+    --muted: #9a9284;
+    --line: #2a251d;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin:0;
+    background: radial-gradient(1200px 600px at 50% -10%, #221d15 0%, var(--bg) 60%);
+    color: var(--cream);
+    font-family: 'Outfit', sans-serif;
+    min-height:100vh;
+  }
+  header {
+    text-align:center;
+    padding: 48px 20px 20px;
+  }
+  header .eyebrow {
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    font-size: 11px;
+    color: var(--gold);
+    margin-bottom: 10px;
+  }
+  header h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 600;
+    font-size: clamp(30px, 5vw, 48px);
+    margin: 0 0 8px;
+    background: linear-gradient(180deg, var(--gold-bright), var(--gold));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  header p { color: var(--muted); max-width: 480px; margin: 0 auto; font-size: 14px; }
+
+  .container { max-width: 960px; margin: 0 auto; padding: 20px 20px 80px; }
+
+  .upload-card {
+    border: 1px solid var(--line);
+    background: var(--panel);
+    border-radius: 16px;
+    padding: 32px;
+    text-align: center;
+    margin-bottom: 32px;
+  }
+  #dropzone {
+    border: 1.5px dashed #4a4030;
+    border-radius: 12px;
+    padding: 40px 20px;
+    cursor: pointer;
+    transition: border-color .2s, background .2s;
+  }
+  #dropzone:hover, #dropzone.drag { border-color: var(--gold); background: #1d1913; }
+  #dropzone img.preview { max-height: 220px; border-radius: 8px; margin-bottom: 12px; }
+  #dropzone .hint { color: var(--muted); font-size: 13px; }
+  #fileInput { display:none; }
+
+  button.primary {
+    margin-top: 20px;
+    background: linear-gradient(180deg, var(--gold-bright), var(--gold));
+    color: #1a1509;
+    border:none;
+    font-weight: 600;
+    font-size: 15px;
+    padding: 14px 32px;
+    border-radius: 999px;
+    cursor:pointer;
+    transition: transform .15s, box-shadow .15s;
+  }
+  button.primary:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(205,161,90,0.25); }
+  button.primary:disabled { opacity:.5; cursor:not-allowed; transform:none; box-shadow:none; }
+
+  .status { margin-top: 16px; font-size: 13px; color: var(--gold); min-height: 18px; }
+
+  .results { display:none; }
+  .results.show { display:block; }
+
+  .grid {
+    display:grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+  }
+  @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .card .label {
+    padding: 12px 14px 0;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+  .card img { width:100%; display:block; aspect-ratio: 1/1; object-fit: cover; margin-top: 10px; }
+  .card .actions { padding: 12px 14px 16px; }
+  .card a.download {
+    display:block;
+    text-align:center;
+    font-size: 13px;
+    padding: 8px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    color: var(--cream);
+    text-decoration:none;
+  }
+  .card a.download:hover { border-color: var(--gold); color: var(--gold); }
+
+  .caption-box {
+    margin-top: 28px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 22px 24px;
+  }
+  .caption-box h3 {
+    font-family: 'Cormorant Garamond', serif;
+    color: var(--gold-bright);
+    margin: 0 0 4px;
+    font-size: 22px;
+  }
+  .caption-box p { color: var(--cream); line-height: 1.6; white-space: pre-wrap; margin: 10px 0 0; font-size: 14px;}
+  .copy-btn {
+    margin-top: 14px;
+    background: none;
+    border: 1px solid var(--line);
+    color: var(--muted);
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .copy-btn:hover { color: var(--gold); border-color: var(--gold); }
+
+  .error-box {
+    display:none;
+    background: #2a1616;
+    border: 1px solid #5c2b2b;
+    color: #f2b8b8;
+    padding: 14px 18px;
+    border-radius: 10px;
+    margin-top: 16px;
+    font-size: 13px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">Jewel Studio AI</div>
+  <h1>One Photo → Three Studio Shots</h1>
+  <p>Upload a plain jewellery photo and get a white-background shot, an influencer-worn shot, and an aesthetic lifestyle shot — with a ready-to-post caption. No prompting needed.</p>
+</header>
+
+<div class="container">
+
+  <div class="upload-card">
+    <div id="dropzone">
+      <div id="dropzoneContent">
+        <div style="font-size:32px; margin-bottom:10px;">📷</div>
+        <div style="font-weight:500;">Click or drag a jewellery photo here</div>
+        <div class="hint">JPG or PNG, single item works best</div>
+      </div>
+    </div>
+    <input type="file" id="fileInput" accept="image/*" />
+    <br/>
+    <button class="primary" id="generateBtn" disabled>Generate 3 Shots</button>
+    <div class="status" id="status"></div>
+    <div class="error-box" id="errorBox"></div>
+  </div>
+
+  <div class="results" id="results">
+    <div class="grid">
+      <div class="card">
+        <div class="label">White Background</div>
+        <img id="img-white_bg" />
+        <div class="actions"><a class="download" id="dl-white_bg" download="white-bg.png">Download</a></div>
+      </div>
+      <div class="card">
+        <div class="label">Influencer Wearing</div>
+        <img id="img-influencer" />
+        <div class="actions"><a class="download" id="dl-influencer" download="influencer.png">Download</a></div>
+      </div>
+      <div class="card">
+        <div class="label">Aesthetic Lifestyle</div>
+        <img id="img-aesthetic" />
+        <div class="actions"><a class="download" id="dl-aesthetic" download="aesthetic.png">Download</a></div>
+      </div>
+    </div>
+
+    <div class="caption-box">
+      <h3 id="captionTitle"></h3>
+      <p id="captionText"></p>
+      <button class="copy-btn" id="copyBtn">Copy caption</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const dropzone = document.getElementById('dropzone');
+  const dropzoneContent = document.getElementById('dropzoneContent');
+  const fileInput = document.getElementById('fileInput');
+  const generateBtn = document.getElementById('generateBtn');
+  const statusEl = document.getElementById('status');
+  const errorBox = document.getElementById('errorBox');
+  const results = document.getElementById('results');
+
+  let selectedFile = null;
+
+  dropzone.addEventListener('click', () => fileInput.click());
+  dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('drag'); });
+  dropzone.addEventListener('dragleave', () => dropzone.classList.remove('drag'));
+  dropzone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    dropzone.classList.remove('drag');
+    if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+  });
+  fileInput.addEventListener('change', (e) => {
+    if (e.target.files.length) handleFile(e.target.files[0]);
+  });
+
+  function handleFile(file) {
+    selectedFile = file;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      dropzoneContent.innerHTML = `<img class="preview" src="${e.target.result}" /><div class="hint">${file.name}</div>`;
+    };
+    reader.readAsDataURL(file);
+    generateBtn.disabled = false;
+    errorBox.style.display = 'none';
+  }
+
+  function fileToBase64(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result.split(',')[1]);
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  generateBtn.addEventListener('click', async () => {
+    if (!selectedFile) return;
+    generateBtn.disabled = true;
+    errorBox.style.display = 'none';
+    results.classList.remove('show');
+    statusEl.textContent = 'Generating your 3 shots… this can take 20-40 seconds';
+
+    try {
+      const base64 = await fileToBase64(selectedFile);
+      const mimeType = selectedFile.type || 'image/jpeg';
+      const payload = JSON.stringify({ imageBase64: base64, mimeType });
+
+      async function callEndpoint(path) {
+        const res = await fetch(path, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: payload,
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || ('Failed: ' + path));
+        return data;
+      }
+
+      const [whiteRes, influencerRes, aestheticRes, captionRes] = await Promise.all([
+        callEndpoint('/api/generate-white'),
+        callEndpoint('/api/generate-influencer'),
+        callEndpoint('/api/generate-aesthetic'),
+        callEndpoint('/api/generate-caption'),
+      ]);
+
+      document.getElementById('img-white_bg').src = whiteRes.image;
+      document.getElementById('img-influencer').src = influencerRes.image;
+      document.getElementById('img-aesthetic').src = aestheticRes.image;
+      document.getElementById('dl-white_bg').href = whiteRes.image;
+      document.getElementById('dl-influencer').href = influencerRes.image;
+      document.getElementById('dl-aesthetic').href = aestheticRes.image;
+
+      document.getElementById('captionTitle').textContent = captionRes.title || '';
+      document.getElementById('captionText').textContent = captionRes.caption || '';
+
+      results.classList.add('show');
+      statusEl.textContent = 'Done!';
+    } catch (err) {
+      errorBox.textContent = 'Error: ' + err.message;
+      errorBox.style.display = 'block';
+      statusEl.textContent = '';
+    } finally {
+      generateBtn.disabled = false;
+    }
+  });
+
+  document.getElementById('copyBtn').addEventListener('click', () => {
+    const title = document.getElementById('captionTitle').textContent;
+    const caption = document.getElementById('captionText').textContent;
+    navigator.clipboard.writeText(`${title}\n\n${caption}`);
+    const btn = document.getElementById('copyBtn');
+    const original = btn.textContent;
+    btn.textContent = 'Copied!';
+    setTimeout(() => (btn.textContent = original), 1500);
+  });
+</script>
+
+</body>
+</html>
